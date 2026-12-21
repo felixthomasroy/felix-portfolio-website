@@ -150,11 +150,13 @@ if (resumeDownload) {
 const photoFlip = document.querySelector('[data-photo-flip]');
 if (photoFlip) {
   let shattering = false;
+  const compactShatter = matchMedia('(max-width: 720px)').matches || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+  const shatterDuration = compactShatter ? 1050 : 1640;
   const createShards = () => {
     const front = photoFlip.querySelector('.portrait-front');
     front.querySelectorAll('.shard').forEach(shard => shard.remove());
-    const cols = 20;
-    const rows = 30;
+    const cols = compactShatter ? 12 : 20;
+    const rows = compactShatter ? 18 : 30;
     for (let row = 0; row < rows; row += 1) {
       for (let col = 0; col < cols; col += 1) {
         const shard = document.createElement('span');
@@ -169,7 +171,7 @@ if (photoFlip) {
         shard.style.setProperty('--shard-x', `${(Math.random() - .5) * 260}px`);
         shard.style.setProperty('--shard-y', `${(Math.random() - .56) * 300}px`);
         shard.style.setProperty('--shard-r', `${(Math.random() - .5) * 70}deg`);
-        shard.style.setProperty('--shard-delay', `${Math.random() * .12}s`);
+        shard.style.setProperty('--shard-delay', compactShatter ? '0s' : `${Math.random() * .12}s`);
         front.appendChild(shard);
       }
     }
@@ -196,7 +198,7 @@ if (photoFlip) {
       photoFlip.setAttribute('aria-pressed', 'true');
       photoFlip.querySelectorAll('.shard').forEach(shard => shard.remove());
       shattering = false;
-    }, 1640);
+    }, shatterDuration);
   };
   photoFlip.addEventListener('click', togglePhoto);
   photoFlip.addEventListener('keydown', event => {
