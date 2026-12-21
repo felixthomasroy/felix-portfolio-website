@@ -80,6 +80,7 @@ if (!motion.matches) {
 const resumeDownload = document.querySelector('[data-hold-download]');
 if (resumeDownload) {
   const holdDuration = 900;
+  const holdLabel = resumeDownload.querySelector('.hold-label');
   let holdStart = 0;
   let holdFrame = 0;
   let holdTimer = 0;
@@ -92,6 +93,7 @@ if (resumeDownload) {
     completed = false;
     resumeDownload.classList.remove('holding', 'ready');
     resumeDownload.style.setProperty('--hold-progress', '0%');
+    if (holdLabel) holdLabel.textContent = 'Hold to download résumé';
   };
 
   const downloadResume = () => {
@@ -106,6 +108,7 @@ if (resumeDownload) {
   const animateHold = now => {
     const progress = Math.min(1, (now - holdStart) / holdDuration);
     resumeDownload.style.setProperty('--hold-progress', `${progress * 100}%`);
+    if (holdLabel) holdLabel.textContent = `Downloading résumé… ${Math.round(progress * 100)}%`;
     if (progress < 1) holdFrame = requestAnimationFrame(animateHold);
   };
 
@@ -122,6 +125,7 @@ if (resumeDownload) {
       resumeDownload.classList.remove('holding');
       resumeDownload.classList.add('ready');
       resumeDownload.style.setProperty('--hold-progress', '100%');
+      if (holdLabel) holdLabel.textContent = 'Download started ✓';
       downloadResume();
       window.setTimeout(resetHold, 650);
     }, holdDuration);
@@ -160,7 +164,7 @@ if (photoFlip) {
 
 // A small velocity-driven tilt rating card at the end of the page
 const ratingCard = document.querySelector('[data-velocity-tilt]');
-const ratingButtons = [...document.querySelectorAll('[data-rating]')];
+const velocitySlider = document.querySelector('[data-velocity-rating]');
 if (ratingCard) {
   let lastX = 0;
   let lastY = 0;
@@ -183,14 +187,48 @@ if (ratingCard) {
     lastTime = 0;
   });
 }
-ratingButtons.forEach(button => {
-  button.addEventListener('click', () => {
-    const rating = Number(button.dataset.rating);
-    ratingButtons.forEach(item => item.classList.toggle('is-selected', Number(item.dataset.rating) <= rating));
-    const note = document.querySelector('.rate-note');
-    if (note) note.textContent = `Thanks for the ${rating}-star rating.`;
+if (velocitySlider) {
+  const fill = velocitySlider.querySelector('.velocity-fill');
+  const thumb = velocitySlider.querySelector('.velocity-thumb');
+  const note = document.querySelector('.rate-note');
+  let rating = Number(localStorage.getItem('felix-portfolio-rating')) || 7;
+  let dragging = false;
+  let lastX = 0;
+  let lastTime = 0;
+  const renderRating = value => {
+    rating = Math.max(1, Math.min(10, Math.round(value * 10) / 10));
+    const progress = ((rating - 1) / 9) * 100;
+    velocitySlider.style.setProperty('--velocity-progress', `${progress}%`);
+    velocitySlider.setAttribute('aria-valuenow', String(rating));
+    if (note) note.textContent = `Rating: ${rating}/10`;
     localStorage.setItem('felix-portfolio-rating', String(rating));
+  };
+  const setFromPointer = event => {
+    const rect = velocitySlider.getBoundingClientRect();
+    const position = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+    const now = performance.now();
+    const speed = Math.abs(event.clientX - lastX) / Math.max(16, now - lastTime);
+    const momentum = Math.min(.12, speed * .018);
+    renderRating(1 + Math.min(1, position + (event.clientX >= lastX ? momentum : -momentum)) * 9);
+    lastX = event.clientX;
+    lastTime = now;
+  };
+  velocitySlider.addEventListener('pointerdown', event => {
+    dragging = true;
+    velocitySlider.setPointerCapture?.(event.pointerId);
+    setFromPointer(event);
   });
-});
-const savedRating = Number(localStorage.getItem('felix-portfolio-rating'));
-if (savedRating) ratingButtons.forEach(button => button.classList.toggle('is-selected', Number(button.dataset.rating) <= savedRating));
+  velocitySlider.addEventListener('pointermove', event => {
+    if (dragging) setFromPointer(event);
+  });
+  const stopDragging = () => { dragging = false; };
+  velocitySlider.addEventListener('pointerup', stopDragging);
+  velocitySlider.addEventListener('pointercancel', stopDragging);
+  velocitySlider.addEventListener('keydown', event => {
+    if (event.key === 'ArrowRight' || event.key === 'ArrowUp') { event.preventDefault(); renderRating(rating + .5); }
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') { event.preventDefault(); renderRating(rating - .5); }
+    if (event.key === 'Home') { event.preventDefault(); renderRating(1); }
+    if (event.key === 'End') { event.preventDefault(); renderRating(10); }
+  });
+  renderRating(rating);
+}
