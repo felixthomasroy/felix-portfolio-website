@@ -153,8 +153,8 @@ if (photoFlip) {
   const createShards = () => {
     const front = photoFlip.querySelector('.portrait-front');
     front.querySelectorAll('.shard').forEach(shard => shard.remove());
-    const cols = 7;
-    const rows = 10;
+    const cols = 14;
+    const rows = 20;
     for (let row = 0; row < rows; row += 1) {
       for (let col = 0; col < cols; col += 1) {
         const shard = document.createElement('span');
@@ -163,7 +163,7 @@ if (photoFlip) {
         shard.style.height = `${100 / rows}%`;
         shard.style.left = `${col * 100 / cols}%`;
         shard.style.top = `${row * 100 / rows}%`;
-        shard.style.backgroundImage = "url('assets/profile-photo-pixel.png')";
+        shard.style.backgroundImage = "url('assets/profile-photo.jpeg')";
         shard.style.backgroundSize = `${cols * 100}% ${rows * 100}%`;
         shard.style.backgroundPosition = `${cols === 1 ? 0 : col * 100 / (cols - 1)}% ${rows === 1 ? 0 : row * 100 / (rows - 1)}%`;
         shard.style.setProperty('--shard-x', `${(Math.random() - .5) * 260}px`);
@@ -190,7 +190,7 @@ if (photoFlip) {
       photoFlip.setAttribute('aria-pressed', 'true');
       photoFlip.querySelectorAll('.shard').forEach(shard => shard.remove());
       shattering = false;
-    }, 690);
+    }, 840);
   };
   photoFlip.addEventListener('click', togglePhoto);
   photoFlip.addEventListener('keydown', event => {
