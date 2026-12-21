@@ -109,6 +109,18 @@ details {
   border-radius:22px;
   margin:14px 0;
 }
+details .project-cover {
+  display:block;
+  width:100%;
+  aspect-ratio:16 / 9;
+  object-fit:cover;
+  border-radius:21px 21px 0 0;
+  border-bottom:1px solid var(--line);
+  background:#0b0d0d;
+}
+details .project-cover + summary { border-radius:0 0 21px 21px; }
+details[open] .project-cover + summary { border-radius:0; }
+details[open] .project-cover { border-bottom-color:#897331; }
 details:hover,details[open] {border-color:#897331}
 summary {
   display:grid;grid-template-columns:56px 1fr auto;align-items:center;gap:20px;
@@ -130,6 +142,8 @@ summary:hover .toggle,details[open] .toggle {background:#facc1514;border-color:v
 .description h3 {font-size:1.15rem;letter-spacing:-.02em}
 .description p {max-width:64ch}
 .description .links a {color:var(--gold)}
+.project-gallery {display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}
+.project-gallery img {width:100%;aspect-ratio:16 / 10;object-fit:cover;border:1px solid #ffffff18;border-radius:12px}
 .extra {margin:38px 0 16px}
 @media(max-width:720px){
   summary {grid-template-columns:1fr auto;gap:12px;padding-block:18px}
@@ -138,6 +152,8 @@ summary:hover .toggle,details[open] .toggle {background:#facc1514;border-color:v
   .toggle {grid-area:1/2;padding:9px 14px}
   .description {margin-left:var(--inset)}
   .terminal {overflow-wrap:anywhere}
+  details .project-cover {border-radius:18px 18px 0 0}
+  .project-gallery {grid-template-columns:1fr}
 }
 body {isolation:isolate}
 .depth {position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
