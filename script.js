@@ -149,9 +149,48 @@ if (resumeDownload) {
 // Tap the portrait to reveal the contact QR code
 const photoFlip = document.querySelector('[data-photo-flip]');
 if (photoFlip) {
+  let shattering = false;
+  const createShards = () => {
+    const front = photoFlip.querySelector('.portrait-front');
+    front.querySelectorAll('.shard').forEach(shard => shard.remove());
+    const cols = 7;
+    const rows = 10;
+    for (let row = 0; row < rows; row += 1) {
+      for (let col = 0; col < cols; col += 1) {
+        const shard = document.createElement('span');
+        shard.className = 'shard';
+        shard.style.width = `${100 / cols}%`;
+        shard.style.height = `${100 / rows}%`;
+        shard.style.left = `${col * 100 / cols}%`;
+        shard.style.top = `${row * 100 / rows}%`;
+        shard.style.backgroundImage = "url('assets/profile-photo-pixel.png')";
+        shard.style.backgroundSize = `${cols * 100}% ${rows * 100}%`;
+        shard.style.backgroundPosition = `${cols === 1 ? 0 : col * 100 / (cols - 1)}% ${rows === 1 ? 0 : row * 100 / (rows - 1)}%`;
+        shard.style.setProperty('--shard-x', `${(Math.random() - .5) * 260}px`);
+        shard.style.setProperty('--shard-y', `${(Math.random() - .56) * 300}px`);
+        shard.style.setProperty('--shard-r', `${(Math.random() - .5) * 70}deg`);
+        front.appendChild(shard);
+      }
+    }
+  };
   const togglePhoto = () => {
-    const flipped = photoFlip.classList.toggle('is-flipped');
-    photoFlip.setAttribute('aria-pressed', String(flipped));
+    if (shattering) return;
+    const flipped = photoFlip.classList.contains('is-flipped');
+    if (flipped) {
+      photoFlip.classList.remove('is-flipped');
+      photoFlip.setAttribute('aria-pressed', 'false');
+      return;
+    }
+    shattering = true;
+    createShards();
+    photoFlip.classList.add('shattering');
+    window.setTimeout(() => {
+      photoFlip.classList.remove('shattering');
+      photoFlip.classList.add('is-flipped');
+      photoFlip.setAttribute('aria-pressed', 'true');
+      photoFlip.querySelectorAll('.shard').forEach(shard => shard.remove());
+      shattering = false;
+    }, 690);
   };
   photoFlip.addEventListener('click', togglePhoto);
   photoFlip.addEventListener('keydown', event => {

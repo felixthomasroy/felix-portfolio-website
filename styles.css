@@ -179,12 +179,15 @@ body {isolation:isolate}
 .portrait {position:relative;aspect-ratio:4/5;perspective:1200px;cursor:pointer;touch-action:manipulation}
 .portrait-inner {position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .72s cubic-bezier(.2,.75,.2,1)}
 .portrait.is-flipped .portrait-inner {transform:rotateY(180deg)}
-.portrait-face {position:absolute;inset:0;overflow:hidden;border-radius:30px 30px 88px 30px;backface-visibility:hidden;background:#f7f7f2}
+.portrait-face {position:absolute;inset:0;overflow:hidden;border-radius:30px 30px 88px 30px;backface-visibility:hidden;background:#101514}
 .portrait-front img {height:116%;top:-8%;border-radius:0;object-position:55% 73%}
-.portrait-back {transform:rotateY(180deg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;color:#11251e;text-align:center;padding:30px}
-.portrait-back img {width:64%;height:auto;aspect-ratio:1;object-fit:contain;border-radius:0}
-.portrait-back strong {font:700 1.35rem/1.1 "Lora",Georgia,serif;color:#11251e}
-.portrait-back span {font:500 .82rem/1.4 Manrope,Arial,sans-serif;color:#547065}
+.portrait-back {transform:rotateY(180deg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;color:#f8e98b;text-align:center;padding:30px}
+.portrait-back img {width:64%;height:auto;aspect-ratio:1;object-fit:contain;border:9px solid #f8e98b;border-radius:13px;background:#f8e98b}
+.portrait-back strong {font:700 1.35rem/1.1 "Lora",Georgia,serif;color:#f8e98b}
+.portrait-back span {font:500 .82rem/1.4 Manrope,Arial,sans-serif;color:#b4c0b8}
+.portrait.shattering .portrait-front>img {opacity:0;transition:opacity .12s ease}
+.portrait .shard {position:absolute;z-index:3;pointer-events:none;background-repeat:no-repeat;animation:shatter .68s cubic-bezier(.18,.76,.2,1) forwards}
+@keyframes shatter {0%{opacity:1;transform:translate3d(0,0,0) rotate(0deg) scale(1)}68%{opacity:1}100%{opacity:0;transform:translate3d(var(--shard-x),var(--shard-y),0) rotate(var(--shard-r)) scale(.7)}}
 .contours {
   mask-image:linear-gradient(90deg,transparent 58%,black),linear-gradient(transparent,black 23% 70%,transparent);
   mask-size:100% 840px;
