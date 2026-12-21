@@ -190,17 +190,19 @@ if (ratingCard) {
 if (velocitySlider) {
   const fill = velocitySlider.querySelector('.velocity-fill');
   const thumb = velocitySlider.querySelector('.velocity-thumb');
+  const valueBubble = velocitySlider.querySelector('.velocity-value');
   const note = document.querySelector('.rate-note');
-  let rating = Number(localStorage.getItem('felix-portfolio-rating')) || 7;
+  let rating = Number(localStorage.getItem('felix-portfolio-rating')) || 72;
   let dragging = false;
   let lastX = 0;
   let lastTime = 0;
   const renderRating = value => {
-    rating = Math.max(1, Math.min(10, Math.round(value * 10) / 10));
-    const progress = ((rating - 1) / 9) * 100;
+    rating = Math.max(0, Math.min(100, Math.round(value)));
+    const progress = rating;
     velocitySlider.style.setProperty('--velocity-progress', `${progress}%`);
     velocitySlider.setAttribute('aria-valuenow', String(rating));
-    if (note) note.textContent = `Rating: ${rating}/10`;
+    if (valueBubble) valueBubble.textContent = String(rating);
+    if (note) note.textContent = `Velocity rating: ${rating}/100`;
     localStorage.setItem('felix-portfolio-rating', String(rating));
   };
   const setFromPointer = event => {
@@ -208,8 +210,8 @@ if (velocitySlider) {
     const position = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
     const now = performance.now();
     const speed = Math.abs(event.clientX - lastX) / Math.max(16, now - lastTime);
-    const momentum = Math.min(.12, speed * .018);
-    renderRating(1 + Math.min(1, position + (event.clientX >= lastX ? momentum : -momentum)) * 9);
+    const momentum = Math.min(.08, speed * .018);
+    renderRating(Math.min(1, Math.max(0, position + (event.clientX >= lastX ? momentum : -momentum))) * 100);
     lastX = event.clientX;
     lastTime = now;
   };
@@ -225,10 +227,10 @@ if (velocitySlider) {
   velocitySlider.addEventListener('pointerup', stopDragging);
   velocitySlider.addEventListener('pointercancel', stopDragging);
   velocitySlider.addEventListener('keydown', event => {
-    if (event.key === 'ArrowRight' || event.key === 'ArrowUp') { event.preventDefault(); renderRating(rating + .5); }
-    if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') { event.preventDefault(); renderRating(rating - .5); }
-    if (event.key === 'Home') { event.preventDefault(); renderRating(1); }
-    if (event.key === 'End') { event.preventDefault(); renderRating(10); }
+    if (event.key === 'ArrowRight' || event.key === 'ArrowUp') { event.preventDefault(); renderRating(rating + 1); }
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') { event.preventDefault(); renderRating(rating - 1); }
+    if (event.key === 'Home') { event.preventDefault(); renderRating(0); }
+    if (event.key === 'End') { event.preventDefault(); renderRating(100); }
   });
   renderRating(rating);
 }
