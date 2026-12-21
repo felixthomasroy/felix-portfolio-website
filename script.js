@@ -181,6 +181,11 @@ if (photoFlip) {
       photoFlip.setAttribute('aria-pressed', 'false');
       return;
     }
+    if (motion.matches) {
+      photoFlip.classList.add('is-flipped');
+      photoFlip.setAttribute('aria-pressed', 'true');
+      return;
+    }
     shattering = true;
     createShards();
     photoFlip.classList.add('shattering');

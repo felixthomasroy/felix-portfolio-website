@@ -206,3 +206,8 @@ body {isolation:isolate}
 .velocity-value::after {content:"";position:absolute;left:50%;bottom:-6px;border:6px solid transparent;border-top-color:#050606;border-bottom:0;transform:translateX(-50%)}
 .velocity-scale {display:flex;justify-content:space-between;width:min(450px,90%);margin:0 auto;color:#7f8982;font-size:.72rem}
 .rate-note {min-height:1.5em;margin-top:8px;color:#8d9a91;font-size:.82rem}
+@media(prefers-reduced-motion:reduce){
+  .portrait-inner,.rate-card,.velocity-value {transition:none}
+  .portrait .shard {animation:none!important;opacity:0}
+  .magnetic {transform:none!important}
+}
