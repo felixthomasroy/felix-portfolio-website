@@ -59,3 +59,85 @@ function scheduleHighlight() {
 window.addEventListener('scroll', scheduleHighlight, {passive:true});
 window.addEventListener('resize', scheduleHighlight);
 window.addEventListener('load', scheduleHighlight);
+
+// Magnetic CTA
+const magneticButtons = [...document.querySelectorAll('[data-magnetic]')];
+if (!motion.matches) {
+  magneticButtons.forEach(button => {
+    button.addEventListener('pointermove', event => {
+      const rect = button.getBoundingClientRect();
+      const x = event.clientX - rect.left - rect.width / 2;
+      const y = event.clientY - rect.top - rect.height / 2;
+      button.style.transform = `translate3d(${Math.max(-10, Math.min(10, x * .18))}px, ${Math.max(-7, Math.min(7, y * .22))}px, 0)`;
+    });
+    button.addEventListener('pointerleave', () => {
+      button.style.transform = '';
+    });
+  });
+}
+
+// Press and hold CTA for résumé download
+const resumeDownload = document.querySelector('[data-hold-download]');
+if (resumeDownload) {
+  const holdDuration = 900;
+  let holdStart = 0;
+  let holdFrame = 0;
+  let holdTimer = 0;
+  let completed = false;
+
+  const resetHold = () => {
+    cancelAnimationFrame(holdFrame);
+    clearTimeout(holdTimer);
+    holdStart = 0;
+    completed = false;
+    resumeDownload.classList.remove('holding', 'ready');
+    resumeDownload.style.setProperty('--hold-progress', '0%');
+  };
+
+  const downloadResume = () => {
+    const link = document.createElement('a');
+    link.href = resumeDownload.href;
+    link.download = resumeDownload.download;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  };
+
+  const animateHold = now => {
+    const progress = Math.min(1, (now - holdStart) / holdDuration);
+    resumeDownload.style.setProperty('--hold-progress', `${progress * 100}%`);
+    if (progress < 1) holdFrame = requestAnimationFrame(animateHold);
+  };
+
+  resumeDownload.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    event.preventDefault();
+    resumeDownload.setPointerCapture?.(event.pointerId);
+    holdStart = performance.now();
+    completed = false;
+    resumeDownload.classList.add('holding');
+    holdFrame = requestAnimationFrame(animateHold);
+    holdTimer = window.setTimeout(() => {
+      completed = true;
+      resumeDownload.classList.remove('holding');
+      resumeDownload.classList.add('ready');
+      resumeDownload.style.setProperty('--hold-progress', '100%');
+      downloadResume();
+      window.setTimeout(resetHold, 650);
+    }, holdDuration);
+  });
+
+  resumeDownload.addEventListener('pointerup', event => {
+    if (!completed) {
+      event.preventDefault();
+      resetHold();
+    }
+  });
+  resumeDownload.addEventListener('pointercancel', resetHold);
+  resumeDownload.addEventListener('pointerleave', event => {
+    if (event.buttons === 0 && !completed) resetHold();
+  });
+  resumeDownload.addEventListener('click', event => {
+    if (event.detail > 0) event.preventDefault();
+  });
+}

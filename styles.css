@@ -30,6 +30,14 @@ p {color:#c0c0c2;max-width:58ch;margin:14px 0 0}
 .actions a,button {padding:12px 21px;border:1px solid #666;border-radius:999px}
 .primary,.actions a:hover {background:var(--gold);color:#070707;border-color:var(--gold)}
 .primary:hover {background:#fde047!important}
+.magnetic {will-change:transform}
+.hold-download {position:relative;overflow:hidden;isolation:isolate}
+.hold-download::before {content:"";position:absolute;inset:0;width:var(--hold-progress,0%);background:var(--gold);z-index:-1;transition:width .08s linear}
+.hold-download .hold-label {position:relative;z-index:1}
+.hold-download.holding {color:#070707;border-color:var(--gold);cursor:grabbing}
+.hold-download.ready {background:var(--gold);color:#070707;border-color:var(--gold)}
+.hold-download.ready .hold-label::after {content:" ✓"}
+.hold-download:focus-visible {outline-offset:4px}
 .links {margin-top:21px;color:#ddd}
 figure {margin:0 14px 14px 0;position:relative}
 figure:before {content:"";position:absolute;inset:15px -14px -14px 15px;border:2px solid var(--gold);border-radius:30px 30px 88px 30px}
