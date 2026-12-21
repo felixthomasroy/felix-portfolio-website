@@ -192,17 +192,18 @@ if (velocitySlider) {
   const thumb = velocitySlider.querySelector('.velocity-thumb');
   const valueBubble = velocitySlider.querySelector('.velocity-value');
   const note = document.querySelector('.rate-note');
-  let rating = Number(localStorage.getItem('felix-portfolio-rating')) || 72;
+  const storedRating = Number(localStorage.getItem('felix-portfolio-rating'));
+  let rating = storedRating > 10 ? Math.round(storedRating / 10) : storedRating || 7;
   let dragging = false;
   let lastX = 0;
   let lastTime = 0;
   const renderRating = value => {
-    rating = Math.max(0, Math.min(100, Math.round(value)));
-    const progress = rating;
+    rating = Math.max(1, Math.min(10, Math.round(value)));
+    const progress = ((rating - 1) / 9) * 100;
     velocitySlider.style.setProperty('--velocity-progress', `${progress}%`);
     velocitySlider.setAttribute('aria-valuenow', String(rating));
     if (valueBubble) valueBubble.textContent = String(rating);
-    if (note) note.textContent = `Velocity rating: ${rating}/100`;
+    if (note) note.textContent = `Velocity rating: ${rating}/10`;
     localStorage.setItem('felix-portfolio-rating', String(rating));
   };
   const setFromPointer = event => {
@@ -211,7 +212,9 @@ if (velocitySlider) {
     const now = performance.now();
     const speed = Math.abs(event.clientX - lastX) / Math.max(16, now - lastTime);
     const momentum = Math.min(.08, speed * .018);
-    renderRating(Math.min(1, Math.max(0, position + (event.clientX >= lastX ? momentum : -momentum))) * 100);
+    const adjustedPosition = Math.min(1, Math.max(0, position + (event.clientX >= lastX ? momentum : -momentum)));
+    renderRating(1 + adjustedPosition * 9);
+    if (valueBubble) valueBubble.style.setProperty('--bubble-tilt', `${Math.max(-10, Math.min(10, (event.clientX - lastX) * .45))}deg`);
     lastX = event.clientX;
     lastTime = now;
   };
@@ -223,14 +226,14 @@ if (velocitySlider) {
   velocitySlider.addEventListener('pointermove', event => {
     if (dragging) setFromPointer(event);
   });
-  const stopDragging = () => { dragging = false; };
+  const stopDragging = () => { dragging = false; if (valueBubble) valueBubble.style.setProperty('--bubble-tilt', '0deg'); };
   velocitySlider.addEventListener('pointerup', stopDragging);
   velocitySlider.addEventListener('pointercancel', stopDragging);
   velocitySlider.addEventListener('keydown', event => {
     if (event.key === 'ArrowRight' || event.key === 'ArrowUp') { event.preventDefault(); renderRating(rating + 1); }
     if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') { event.preventDefault(); renderRating(rating - 1); }
-    if (event.key === 'Home') { event.preventDefault(); renderRating(0); }
-    if (event.key === 'End') { event.preventDefault(); renderRating(100); }
+    if (event.key === 'Home') { event.preventDefault(); renderRating(1); }
+    if (event.key === 'End') { event.preventDefault(); renderRating(10); }
   });
   renderRating(rating);
 }
