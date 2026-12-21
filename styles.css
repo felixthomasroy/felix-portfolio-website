@@ -32,7 +32,7 @@ p {color:#c0c0c2;max-width:58ch;margin:14px 0 0}
 .primary:hover {background:#fde047!important}
 .magnetic {will-change:transform}
 .hold-download {position:relative;overflow:hidden;isolation:isolate}
-.hold-download::before {content:"";position:absolute;inset:0;width:var(--hold-progress,0%);background:var(--gold);z-index:-1;transition:width .08s linear}
+.hold-download::before {content:"";position:absolute;inset:auto 10px 6px;height:4px;width:var(--hold-progress,0%);max-width:calc(100% - 20px);background:#fde68a;border-radius:99px;z-index:0;transition:width .08s linear;box-shadow:0 0 10px #fde68a66}
 .hold-download .hold-label {position:relative;z-index:1}
 .hold-download.holding {color:#070707;border-color:var(--gold);cursor:grabbing}
 .hold-download.ready {background:var(--gold);color:#070707;border-color:var(--gold)}
@@ -176,11 +176,26 @@ body {isolation:isolate}
   background:radial-gradient(circle,#facc1544 1px,transparent 1.6px) 0 0/32px 32px;
   mask-image:linear-gradient(90deg,black,transparent 19%);
 }
-.portrait {position:relative;overflow:hidden;border-radius:30px 30px 88px 30px;aspect-ratio:4/5}
-.portrait img {height:116%;top:-8%;border-radius:0;object-position:55% 73%}
+.portrait {position:relative;aspect-ratio:4/5;perspective:1200px;cursor:pointer;touch-action:manipulation}
+.portrait-inner {position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .72s cubic-bezier(.2,.75,.2,1)}
+.portrait.is-flipped .portrait-inner {transform:rotateY(180deg)}
+.portrait-face {position:absolute;inset:0;overflow:hidden;border-radius:30px 30px 88px 30px;backface-visibility:hidden;background:#f7f7f2}
+.portrait-front img {height:116%;top:-8%;border-radius:0;object-position:55% 73%}
+.portrait-back {transform:rotateY(180deg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;color:#11251e;text-align:center;padding:30px}
+.portrait-back img {width:64%;height:auto;aspect-ratio:1;object-fit:contain;border-radius:0}
+.portrait-back strong {font:700 1.35rem/1.1 "Lora",Georgia,serif;color:#11251e}
+.portrait-back span {font:500 .82rem/1.4 Manrope,Arial,sans-serif;color:#547065}
 .contours {
   mask-image:linear-gradient(90deg,transparent 58%,black),linear-gradient(transparent,black 23% 70%,transparent);
   mask-size:100% 840px;
   mask-composite:intersect;
 }
 .stars {height:calc(100% + 32px) !important}
+.rate-section {padding:40px 0 32px;text-align:center;border-top:1px solid var(--line)}
+.rate-card {width:min(580px,89%);margin:auto;padding:30px 24px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(135deg,#121511,#0b0d0c);transform-style:preserve-3d;will-change:transform;transition:transform .25s ease,border-color .25s ease;box-shadow:0 16px 50px #0005}
+.rate-card h2 {margin:8px 0 2px;font-size:clamp(2rem,5vw,3rem)}
+.rate-card p {margin:0 auto;color:#bfc5bf}
+.rate-stars {display:flex;justify-content:center;gap:6px;margin-top:17px}
+.rate-stars button {display:block;padding:5px 7px;border:0;background:transparent;color:#687169;font-size:2rem;line-height:1;cursor:pointer;transition:color .18s,transform .18s}
+.rate-stars button:hover,.rate-stars button.is-selected {color:var(--gold);transform:translateY(-3px)}
+.rate-note {min-height:1.5em;margin-top:8px;color:#8d9a91;font-size:.82rem}

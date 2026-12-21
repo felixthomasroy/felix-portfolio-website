@@ -141,3 +141,56 @@ if (resumeDownload) {
     if (event.detail > 0) event.preventDefault();
   });
 }
+
+// Tap the portrait to reveal the contact QR code
+const photoFlip = document.querySelector('[data-photo-flip]');
+if (photoFlip) {
+  const togglePhoto = () => {
+    const flipped = photoFlip.classList.toggle('is-flipped');
+    photoFlip.setAttribute('aria-pressed', String(flipped));
+  };
+  photoFlip.addEventListener('click', togglePhoto);
+  photoFlip.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      togglePhoto();
+    }
+  });
+}
+
+// A small velocity-driven tilt rating card at the end of the page
+const ratingCard = document.querySelector('[data-velocity-tilt]');
+const ratingButtons = [...document.querySelectorAll('[data-rating]')];
+if (ratingCard) {
+  let lastX = 0;
+  let lastY = 0;
+  let lastTime = 0;
+  ratingCard.addEventListener('pointermove', event => {
+    if (motion.matches) return;
+    const now = performance.now();
+    const elapsed = Math.max(16, now - lastTime);
+    const velocityX = (event.clientX - lastX) / elapsed;
+    const velocityY = (event.clientY - lastY) / elapsed;
+    const rotateY = Math.max(-8, Math.min(8, velocityX * 30));
+    const rotateX = Math.max(-6, Math.min(6, -velocityY * 22));
+    ratingCard.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+    lastX = event.clientX;
+    lastY = event.clientY;
+    lastTime = now;
+  });
+  ratingCard.addEventListener('pointerleave', () => {
+    ratingCard.style.transform = '';
+    lastTime = 0;
+  });
+}
+ratingButtons.forEach(button => {
+  button.addEventListener('click', () => {
+    const rating = Number(button.dataset.rating);
+    ratingButtons.forEach(item => item.classList.toggle('is-selected', Number(item.dataset.rating) <= rating));
+    const note = document.querySelector('.rate-note');
+    if (note) note.textContent = `Thanks for the ${rating}-star rating.`;
+    localStorage.setItem('felix-portfolio-rating', String(rating));
+  });
+});
+const savedRating = Number(localStorage.getItem('felix-portfolio-rating'));
+if (savedRating) ratingButtons.forEach(button => button.classList.toggle('is-selected', Number(button.dataset.rating) <= savedRating));
